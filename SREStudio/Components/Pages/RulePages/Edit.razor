@@ -1,0 +1,144 @@
+﻿@page "/rules/edit"
+@using Microsoft.EntityFrameworkCore
+@using SREStudio.Components.model
+@inject IDbContextFactory<SREStudio.Data.SREStudioContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Rule</h2>
+<hr />
+@if (Rule is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Rule" OnValidSubmit="UpdateRule" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Rule.WorkflowGeneratorRuleId" value="@Rule.WorkflowGeneratorRuleId" />
+                <div class="mb-3">
+                    <label for="genevamonitoringaccount" class="form-label">GenevaMonitoringAccount:</label>
+                    <InputText id="genevamonitoringaccount" @bind-Value="Rule.GenevaMonitoringAccount" class="form-control" />
+                    <ValidationMessage For="() => Rule.GenevaMonitoringAccount" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="monitorowningteam" class="form-label">MonitorOwningTeam:</label>
+                    <InputText id="monitorowningteam" @bind-Value="Rule.MonitorOwningTeam" class="form-control" />
+                    <ValidationMessage For="() => Rule.MonitorOwningTeam" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="monitorid" class="form-label">MonitorId:</label>
+                    <InputText id="monitorid" @bind-Value="Rule.MonitorId" class="form-control" />
+                    <ValidationMessage For="() => Rule.MonitorId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="enrichmentkustofunction" class="form-label">EnrichmentKustoFunction:</label>
+                    <InputText id="enrichmentkustofunction" @bind-Value="Rule.EnrichmentKustoFunction" class="form-control" />
+                    <ValidationMessage For="() => Rule.EnrichmentKustoFunction" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="autoroutekustofunction" class="form-label">AutoRouteKustoFunction:</label>
+                    <InputText id="autoroutekustofunction" @bind-Value="Rule.AutoRouteKustoFunction" class="form-control" />
+                    <ValidationMessage For="() => Rule.AutoRouteKustoFunction" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="owneralias" class="form-label">OwnerAlias:</label>
+                    <InputText id="owneralias" @bind-Value="Rule.OwnerAlias" class="form-control" />
+                    <ValidationMessage For="() => Rule.OwnerAlias" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="cplatautoroutingenabled" class="form-label">Cplatautoroutingenabled:</label>
+                    <InputCheckbox id="cplatautoroutingenabled" @bind-Value="Rule.Cplatautoroutingenabled" class="form-check-input" />
+                    <ValidationMessage For="() => Rule.Cplatautoroutingenabled" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="shieldenabled" class="form-label">ShieldEnabled:</label>
+                    <InputCheckbox id="shieldenabled" @bind-Value="Rule.ShieldEnabled" class="form-check-input" />
+                    <ValidationMessage For="() => Rule.ShieldEnabled" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="autotriage" class="form-label">AutoTriage:</label>
+                    <InputCheckbox id="autotriage" @bind-Value="Rule.AutoTriage" class="form-check-input" />
+                    <ValidationMessage For="() => Rule.AutoTriage" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="aiinsightsenabled" class="form-label">AIinsightsEnabled:</label>
+                    <InputCheckbox id="aiinsightsenabled" @bind-Value="Rule.AIinsightsEnabled" class="form-check-input" />
+                    <ValidationMessage For="() => Rule.AIinsightsEnabled" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="isactive" class="form-label">isActive:</label>
+                    <InputCheckbox id="isactive" @bind-Value="Rule.isActive" class="form-check-input" />
+                    <ValidationMessage For="() => Rule.isActive" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="ingestiontime" class="form-label">IngestionTime:</label>
+                    <InputDate id="ingestiontime" @bind-Value="Rule.IngestionTime" class="form-control" />
+                    <ValidationMessage For="() => Rule.IngestionTime" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/rules">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int WorkflowGeneratorRuleId { get; set; }
+
+    [SupplyParameterFromForm]
+    private Rule? Rule { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Rule ??= await context.Rule.FirstOrDefaultAsync(m => m.WorkflowGeneratorRuleId == WorkflowGeneratorRuleId);
+
+        if (Rule is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateRule()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Rule!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!RuleExists(Rule!.WorkflowGeneratorRuleId))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/rules");
+    }
+
+    private bool RuleExists(int workflowgeneratorruleid)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Rule.Any(e => e.WorkflowGeneratorRuleId == workflowgeneratorruleid);
+    }
+}

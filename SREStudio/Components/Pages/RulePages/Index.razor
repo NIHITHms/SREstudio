@@ -1,0 +1,47 @@
+﻿@page "/rules"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using SREStudio.Components.model
+@using SREStudio.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<SREStudio.Data.SREStudioContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Workflow Automation Bootstrapper</h1>
+
+<p>
+    <a href="rules/create">Onboard New Monitor</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Rule">
+    <PropertyColumn Property="rule => rule.GenevaMonitoringAccount" />
+    <PropertyColumn Property="rule => rule.MonitorOwningTeam" />
+    <PropertyColumn Property="rule => rule.MonitorId" />
+    <PropertyColumn Class="td" Property="rule => rule.EnrichmentKustoFunction" />
+    <PropertyColumn Property="rule => rule.AutoRouteKustoFunction" />
+    <PropertyColumn Property="rule => rule.OwnerAlias" />
+    <PropertyColumn Property="rule => rule.Cplatautoroutingenabled" />
+    <PropertyColumn Property="rule => rule.ShieldEnabled" />
+    <PropertyColumn Property="rule => rule.AutoTriage" />
+    <PropertyColumn Property="rule => rule.AIinsightsEnabled" />
+    <PropertyColumn Property="rule => rule.isActive" />
+    <PropertyColumn Property="rule => rule.IngestionTime" />
+
+    <TemplateColumn Context="rule">
+        <a href="@($"rules/edit?workflowgeneratorruleid={rule.WorkflowGeneratorRuleId}")">Edit</a> |
+        <a href="@($"rules/details?workflowgeneratorruleid={rule.WorkflowGeneratorRuleId}")">Details</a> |
+        <a href="@($"rules/delete?workflowgeneratorruleid={rule.WorkflowGeneratorRuleId}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private SREStudioContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,68 @@
+﻿@page "/rules/details"
+@using Microsoft.EntityFrameworkCore
+@using SREStudio.Components.model
+@inject IDbContextFactory<SREStudio.Data.SREStudioContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Rule</h2>
+    <hr />
+    @if (rule is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">GenevaMonitoringAccount</dt>
+            <dd class="col-sm-10">@rule.GenevaMonitoringAccount</dd>
+            <dt class="col-sm-2">MonitorOwningTeam</dt>
+            <dd class="col-sm-10">@rule.MonitorOwningTeam</dd>
+            <dt class="col-sm-2">MonitorId</dt>
+            <dd class="col-sm-10">@rule.MonitorId</dd>
+            <dt class="col-sm-2">EnrichmentKustoFunction</dt>
+            <dd class="col-sm-10">@rule.EnrichmentKustoFunction</dd>
+            <dt class="col-sm-2">AutoRouteKustoFunction</dt>
+            <dd class="col-sm-10">@rule.AutoRouteKustoFunction</dd>
+            <dt class="col-sm-2">OwnerAlias</dt>
+            <dd class="col-sm-10">@rule.OwnerAlias</dd>
+            <dt class="col-sm-2">Cplatautoroutingenabled</dt>
+            <dd class="col-sm-10">@rule.Cplatautoroutingenabled</dd>
+            <dt class="col-sm-2">ShieldEnabled</dt>
+            <dd class="col-sm-10">@rule.ShieldEnabled</dd>
+            <dt class="col-sm-2">AutoTriage</dt>
+            <dd class="col-sm-10">@rule.AutoTriage</dd>
+            <dt class="col-sm-2">AIinsightsEnabled</dt>
+            <dd class="col-sm-10">@rule.AIinsightsEnabled</dd>
+            <dt class="col-sm-2">isActive</dt>
+            <dd class="col-sm-10">@rule.isActive</dd>
+            <dt class="col-sm-2">IngestionTime</dt>
+            <dd class="col-sm-10">@rule.IngestionTime</dd>
+        </dl>
+        <div>
+            <a href="@($"/rules/edit?workflowgeneratorruleid={rule.WorkflowGeneratorRuleId}")">Edit</a> |
+            <a href="@($"/rules")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Rule? rule;
+
+    [SupplyParameterFromQuery]
+    private int WorkflowGeneratorRuleId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        rule = await context.Rule.FirstOrDefaultAsync(m => m.WorkflowGeneratorRuleId == WorkflowGeneratorRuleId);
+
+        if (rule is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

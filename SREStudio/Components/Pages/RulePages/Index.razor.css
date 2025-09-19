@@ -1,0 +1,12 @@
+﻿.table {
+    width: 100%; /* table fits container */
+    table-layout: fixed; /* distribute widths evenly */
+    word-wrap: break-word; /* allow breaking long words */
+    white-space: normal; /* allow wrapping instead of one line */
+}
+
+.table td{
+    max-width: 200px; /* optional: cap column width */
+    overflow-wrap: anywhere; /* force breaking long strings */
+    text-overflow: ellipsis; /* optional: ... when truncated */
+}

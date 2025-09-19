@@ -1,0 +1,88 @@
+@page "/dashboard"
+
+<PageTitle>Dashboard</PageTitle>
+<div class="logosec">
+        <div class="logo">Services Health Insights</div>
+</div>
+
+<div class="main-container">
+    <div class="main">
+        <div class="searchbar2">
+            <input type="text" name="" id="" placeholder="Search" />
+            <div class="searchbtn">
+            </div>
+        </div>
+
+        <div class="box-container">
+            <div class="box box1" @onclick="()=>ShowContent(1)">
+                <div class="text">
+                    <h2 class="topic-heading">CRP</h2>
+                    <h2 class="topic">Rating:4/5</h2>
+                </div>
+            </div>
+
+            <div class="box box2" @onclick="()=>ShowContent(2)">
+                <div class="text">
+                    <h2 class="topic-heading">VMSS</h2>
+                    <h2 class="topic">Rating:3/5</h2>
+                </div>
+            </div>
+
+            <div class="box box3"  @onclick="()=>ShowContent(3)">
+                <div class="text">
+                    <h2 class="topic-heading">Extensions</h2>
+                    <h2 class="topic">Rating:3.5/5</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-container">
+            <div class="report-header">
+                <h1 class="recent-Articles">AI insights</h1>
+            </div>
+            @if(selectedDiv==1){
+                <div class="report-body">
+                    <div class="items">
+                        <div class="item1">
+                            <h3 class="t-op-nextlvl">There is a problem with crp service</h3>
+                        </div>                                 
+                    </div>
+                </div>
+            }
+            @if(selectedDiv==2){
+                <div class="report-body">
+                    <div class="items">
+                        <div class="item1">
+                            <h3 class="t-op-nextlvl">There is a problem with VMSS service</h3>
+                        </div>                                 
+                    </div>
+                </div>
+            }
+            @if(selectedDiv==3){
+                <div class="report-body">
+                    <div class="items">
+                        <div class="item1">
+                            <h3 class="t-op-nextlvl">There is a problem with Extensions service</h3>
+                        </div>                                 
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+@code{
+    private int? selectedDiv = 1;
+
+    private void ShowContent(int divNumber)
+    {
+        // toggle: if already selected, collapse
+        if (selectedDiv == divNumber)
+            selectedDiv = null;
+        else
+            selectedDiv = divNumber;
+    }
+
+}
